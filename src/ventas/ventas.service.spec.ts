@@ -255,6 +255,7 @@ describe('VentasService', () => {
         metodoPago: 'EFECTIVO',
       }),
     );
+    expect(ventaRepository.save).toHaveBeenCalled();
     expect(detalleRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({
         productoId: 5,
@@ -265,6 +266,7 @@ describe('VentasService', () => {
         ventaId: 8,
       }),
     );
+    expect(detalleRepository.save).toHaveBeenCalled();
   });
 
   it('rejects insufficient stock before creating sale details', async () => {
@@ -384,7 +386,7 @@ describe('VentasService', () => {
       id: 5,
       nombre: 'Figura',
       precioVenta: '12.50',
-      precioCompra: '7.50',
+      precioCompra: null,
       stock: 4,
       estado: true,
     };
@@ -434,6 +436,16 @@ describe('VentasService', () => {
         estado: 'PENDIENTE',
         total: 25,
         metodoPago: 'EFECTIVO',
+      }),
+    );
+    expect(detalleRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        productoId: 5,
+        cantidad: 2,
+        precioUnitario: 12.5,
+        costoUnitario: null,
+        subtotal: 25,
+        ventaId: 8,
       }),
     );
   });
