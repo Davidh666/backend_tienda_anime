@@ -6,6 +6,11 @@ import { ComprasService } from './compras.service';
 import { DetalleCompra } from './entities/detalle-compra.entity';
 import { Producto } from '../productos/entities/producto.entity';
 import { Proveedor } from '../proveedores/entities/proveedor.entity';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 
 describe('ComprasService', () => {
   let service: ComprasService;
@@ -121,5 +126,70 @@ describe('ComprasService', () => {
     expect(product.stock).toBe(5);
     expect(compra.estado).toBe('ANULADA');
     expect(compraRepository.save).toHaveBeenCalledWith(compra);
+  });
+
+  it('rejects purchases for missing or inactive suppliers', async () => {
+    const proveedorRepository = {
+      findOneBy: jest.fn().mockResolvedValue(null),
+    };
+    const manager = {
+      getRepository: jest.fn().mockReturnValue(proveedorRepository),
+    };
+    dataSource.transaction.mockImplementation((callback) => callback(manager));
+
+    await expect(
+      service.create(
+        {
+          proveedorId: 99,
+          items: [{ productoId: 3, cantidad: 1, costoUnitario: 5 }],
+        },
+        7,
+      ),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('rejects purchase totals above the supported limit', async () => {
+    const proveedorRepository = {
+      findOneBy: jest.fn().mockResolvedValue({ id: 2, estado: true }),
+    };
+    const producto = { id: 3, stock: 0, estado: true };
+    const productoRepository = {
+      findOne: jest.fn().mockResolvedValue(producto),
+      save: jest.fn().mockResolvedValue(producto),
+    };
+    const manager = {
+      getRepository: jest.fn((entity: Function) =>
+        entity === Proveedor ? proveedorRepository : productoRepository,
+      ),
+    };
+    dataSource.transaction.mockImplementation((callback) => callback(manager));
+
+    await expect(
+      service.create(
+        {
+          proveedorId: 2,
+          items: [
+            { productoId: 3, cantidad: 1, costoUnitario: 100000000 },
+          ],
+        },
+        7,
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('rejects cancelling missing or already-cancelled purchases', async () => {
+    const compraRepository = {
+      findOne: jest
+        .fn()
+        .mockResolvedValueOnce(null)
+        .mockResolvedValueOnce({ id: 9, estado: 'ANULADA' }),
+    };
+    const manager = {
+      getRepository: jest.fn().mockReturnValue(compraRepository),
+    };
+    dataSource.transaction.mockImplementation((callback) => callback(manager));
+
+    await expect(service.cancel(9)).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.cancel(9)).rejects.toBeInstanceOf(ConflictException);
   });
 });

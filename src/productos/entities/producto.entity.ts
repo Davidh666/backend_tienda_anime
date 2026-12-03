@@ -21,6 +21,15 @@ export class Producto {
   @Column({ name: 'precio_venta', type: 'decimal', precision: 10, scale: 2, nullable: false })
   precioVenta: number;
 
+  @Column({
+    name: 'precio_compra',
+    type: 'decimal',
+    precision: 10,
+    scale: 2,
+    nullable: true,
+  })
+  precioCompra: number | null;
+
   @Column({ type: 'int', default: 0, nullable: false })
   stock: number;
 

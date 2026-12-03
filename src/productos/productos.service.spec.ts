@@ -72,6 +72,7 @@ describe('ProductosService', () => {
     const dto = plainToInstance(CreateProductoDto, {
       codigo: 'FIG-001',
       nombre: 'Figura',
+      precioCompra: 1,
       precioVenta: -1,
       stock: -1,
       categoriaId: 1,
@@ -88,6 +89,7 @@ describe('ProductosService', () => {
     const dto = plainToInstance(CreateProductoDto, {
       codigo: 'FIG-001',
       nombre: 'Figura',
+      precioCompra: 1,
       precioVenta: 1,
       stock: null,
       categoriaId: 1,
@@ -108,6 +110,7 @@ describe('ProductosService', () => {
       service.create({
         codigo: ' FIG-001 ',
         nombre: 'Figura',
+        precioCompra: 1,
         precioVenta: 1,
         categoriaId: 1,
       } as CreateProductoDto),

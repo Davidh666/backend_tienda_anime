@@ -12,6 +12,8 @@ import { DetalleVentasModule } from './detalle_ventas/detalle_ventas.module';
 import { AuthModule } from './auth/auth.module';
 import { ConsolidateClientesIntoUsuarios1760000000000 } from './migrations/1760000000000-ConsolidateClientesIntoUsuarios';
 import { AddInventoryPurchasesAndBrands1760000001000 } from './migrations/1760000001000-AddInventoryPurchasesAndBrands';
+import { AddMetodoPagoToVentas1760000002000 } from './migrations/1760000002000-AddMetodoPagoToVentas';
+import { AddProductPurchaseCostsAndSalesCostSnapshot1760000003000 } from './migrations/1760000003000-AddProductPurchaseCostsAndSalesCostSnapshot';
 import { MarcasModule } from './marcas/marcas.module';
 import { ProveedoresModule } from './proveedores/proveedores.module';
 import { ComprasModule } from './compras/compras.module';
@@ -46,6 +48,8 @@ import { ComprasModule } from './compras/compras.module';
           migrations: [
             ConsolidateClientesIntoUsuarios1760000000000,
             AddInventoryPurchasesAndBrands1760000001000,
+            AddMetodoPagoToVentas1760000002000,
+            AddProductPurchaseCostsAndSalesCostSnapshot1760000003000,
           ],
           migrationsRun: true,
           synchronize: true,

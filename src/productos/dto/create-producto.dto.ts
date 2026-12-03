@@ -39,6 +39,19 @@ export class CreateProductoDto {
   @Max(99999999.99, { message: 'El precio de venta supera el máximo permitido.' })
   readonly precioVenta: number;
 
+  @ApiProperty({ example: 100, minimum: 0 })
+  @Type(() => Number)
+  @IsNumber(
+    { maxDecimalPlaces: 2 },
+    { message: 'El precio de compra debe ser un número válido.' },
+  )
+  @IsNotEmpty({ message: 'El precio de compra es obligatorio.' })
+  @Min(0, { message: 'El precio de compra no puede ser negativo.' })
+  @Max(99999999.99, {
+    message: 'El precio de compra supera el máximo permitido.',
+  })
+  readonly precioCompra: number;
+
   @ApiPropertyOptional({ example: 10, minimum: 0 })
   @Type(() => Number)
   @ValidateIf((_object, value) => value !== undefined)
