@@ -168,7 +168,7 @@ export class VentasService {
         productoId: number;
         cantidad: number;
         precioUnitario: number;
-        costoUnitario: number;
+        costoUnitario: number | null;
         subtotal: number;
       }> = [];
       const productoRepository = manager.getRepository(Producto);
@@ -188,14 +188,11 @@ export class VentasService {
             `Stock insuficiente para el producto ${producto.nombre}`,
           );
         }
-        if (producto.precioCompra === null || producto.precioCompra === undefined) {
-          throw new BadRequestException(
-            `Registra el precio de compra de ${producto.nombre} antes de crear el pedido`,
-          );
-        }
-
         const precioUnitario = Number(producto.precioVenta);
-        const costoUnitario = Number(producto.precioCompra);
+        const costoUnitario =
+          producto.precioCompra === null || producto.precioCompra === undefined
+            ? null
+            : Number(producto.precioCompra);
         const subtotal = Number((precioUnitario * item.cantidad).toFixed(2));
         detalleData.push({
           productoId: producto.id,
